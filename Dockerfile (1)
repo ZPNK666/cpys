@@ -1,0 +1,24 @@
+FROM node:20-slim
+
+WORKDIR /app
+
+# Системные зависимости (на всякий случай, для сборки нативных модулей)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    make \
+    g++ \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Сначала ставим зависимости (кэшируется)
+COPY package.json package-lock.json* ./
+RUN npm install --omit=dev
+
+# Копируем исходники
+COPY . .
+
+# HuggingFace Spaces использует порт 7860
+ENV PORT=7860
+EXPOSE 7860
+
+CMD ["npm", "start"]
